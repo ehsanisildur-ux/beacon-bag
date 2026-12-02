@@ -1,0 +1,15 @@
+{
+  "name": "beacon-bag",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prove": "node scripts/studionet.mjs",
+    "verify": "node scripts/studionet.mjs --verify"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.1",
+    "genlayer-js": "2.0.0",
+    "viem": "2.58.6"
+  }
+}

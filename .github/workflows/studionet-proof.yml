@@ -1,0 +1,48 @@
+name: StudioNet proof
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Source revision that passed GenVM checks
+        required: true
+        type: string
+      prior_run:
+        description: Previous run ID when resuming a journal
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        if: inputs.prior_run != ''
+        with:
+          name: studionet-journal
+          path: proofs/work
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.prior_run }}
+      - name: Deploy and verify the sample
+        env:
+          BEACON_BAG_REVISION: ${{ inputs.revision }}
+        run: |
+          if [ -f proofs/work/proof.json ]; then
+            npm run prove -- --resume
+          else
+            npm run prove
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studionet-journal
+          path: proofs/work/proof.json
